@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>护理条码执行闭环假执行检测报告</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 20px; }
+        .header h1 { font-size: 24px; margin-bottom: 10px; }
+        .header .subtitle { opacity: 0.9; font-size: 14px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center; }
+        .stat-card .number { font-size: 36px; font-weight: bold; }
+        .stat-card .label { color: #666; font-size: 14px; margin-top: 5px; }
+        .stat-card.critical { border-left: 4px solid #dc3545; }
+        .stat-card.critical .number { color: #dc3545; }
+        .stat-card.high { border-left: 4px solid #fd7e14; }
+        .stat-card.high .number { color: #fd7e14; }
+        .stat-card.medium { border-left: 4px solid #ffc107; }
+        .stat-card.medium .number { color: #ffc107; }
+        .stat-card.total { border-left: 4px solid #667eea; }
+        .stat-card.total .number { color: #667eea; }
+        .content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .content-grid { grid-template-columns: 1fr; } }
+        .card { background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 20px; }
+        .card h2 { font-size: 18px; color: #333; border-bottom: 2px solid #667eea; padding-bottom: 10px; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; font-weight: 600; color: #333; }
+        tr:hover { background: #f8f9fa; }
+        .severity-badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; color: white; }
+        .severity-critical { background: #dc3545; }
+        .severity-high { background: #fd7e14; }
+        .severity-medium { background: #ffc107; color: #333; }
+        .severity-low { background: #28a745; }
+        .heatmap { display: grid; gap: 5px; }
+        .heatmap-cell { padding: 15px; border-radius: 5px; text-align: center; color: white; font-weight: bold; }
+        .dept-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
+        .dept-item:last-child { border-bottom: none; }
+        .dept-name { font-weight: 500; }
+        .dept-count { background: #667eea; color: white; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
+        .alert-detail { background: #f8f9fa; padding: 10px; border-radius: 5px; margin-top: 5px; font-size: 13px; color: #666; }
+        .footer { text-align: center; color: #999; font-size: 12px; margin-top: 30px; padding: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>护理条码执行闭环假执行检测报告</h1>
+            <div class="subtitle">生成时间: 2026-05-30 03:42:04</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card total">
+                <div class="number">52</div>
+                <div class="label">总警报数</div>
+            </div>
+            <div class="stat-card critical">
+                <div class="number">46</div>
+                <div class="label">紧急</div>
+            </div>
+            <div class="stat-card high">
+                <div class="number">0</div>
+                <div class="label">高风险</div>
+            </div>
+            <div class="stat-card medium">
+                <div class="number">6</div>
+                <div class="label">中风险</div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="card">
+                <h2>科室风险排名</h2>
+                <div class="heatmap">
+
+                    <div class="heatmap-cell" style="background: linear-gradient(135deg, #dc3545 100%, #dc354588 100%);">
+                        <div>急诊科</div>
+                        <div style="font-size: 12px; opacity: 0.9;">2次 | 指数 3.4</div>
+                    </div>
+                    <div class="heatmap-cell" style="background: linear-gradient(135deg, #dc3545 100%, #dc354588 100%);">
+                        <div>神经外科</div>
+                        <div style="font-size: 12px; opacity: 0.9;">4次 | 指数 3.4</div>
+                    </div>
+                    <div class="heatmap-cell" style="background: linear-gradient(135deg, #dc3545 100%, #dc354588 100%);">
+                        <div>消化内科</div>
+                        <div style="font-size: 12px; opacity: 0.9;">3次 | 指数 3.4</div>
+                    </div>
+                    <div class="heatmap-cell" style="background: linear-gradient(135deg, #dc3545 100%, #dc354588 100%);">
+                        <div>骨科</div>
+                        <div style="font-size: 12px; opacity: 0.9;">4次 | 指数 3.4</div>
+                    </div>
+                    <div class="heatmap-cell" style="background: linear-gradient(135deg, #dc3545 100%, #dc354588 100%);">
+                        <div>肾内科</div>
+                        <div style="font-size: 12px; opacity: 0.9;">3次 | 指数 3.4</div>
+                    </div>
+                    <div class="heatmap-cell" style="background: linear-gradient(135deg, #dc3545 100%, #dc354588 100%);">
+                        <div>肿瘤科</div>
+                        <div style="font-size: 12px; opacity: 0.9;">4次 | 指数 3.4</div>
+                    </div>
+                    <div class="heatmap-cell" style="background: linear-gradient(135deg, #dc3545 100%, #dc354588 100%);">
+                        <div>呼吸内科</div>
+                        <div style="font-size: 12px; opacity: 0.9;">3次 | 指数 3.4</div>
+                    </div>
+                    <div class="heatmap-cell" style="background: linear-gradient(135deg, #dc3545 100%, #dc354588 100%);">
+                        <div>妇产科</div>
+                        <div style="font-size: 12px; opacity: 0.9;">3次 | 指数 3.4</div>
+                    </div>
+                    <div class="heatmap-cell" style="background: linear-gradient(135deg, #dc3545 100%, #dc354588 100%);">
+                        <div>心内科</div>
+                        <div style="font-size: 12px; opacity: 0.9;">2次 | 指数 3.4</div>
+                    </div>
+                    <div class="heatmap-cell" style="background: linear-gradient(135deg, #dc3545 100%, #dc354588 100%);">
+                        <div>普外科</div>
+                        <div style="font-size: 12px; opacity: 0.9;">4次 | 指数 3.4</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>科室详情</h2>
+
+                <div class="dept-item">
+                    <div>
+                        <div class="dept-name">急诊科</div>
+                        <div style="font-size: 12px; color: #666;">2名护士 | 风险指数 3.40</div>
+                    </div>
+                    <div class="dept-count">2次</div>
+                </div>
+                <div class="dept-item">
+                    <div>
+                        <div class="dept-name">神经外科</div>
+                        <div style="font-size: 12px; color: #666;">4名护士 | 风险指数 3.40</div>
+                    </div>
+                    <div class="dept-count">4次</div>
+                </div>
+                <div class="dept-item">
+                    <div>
+                        <div class="dept-name">消化内科</div>
+                        <div style="font-size: 12px; color: #666;">3名护士 | 风险指数 3.40</div>
+                    </div>
+                    <div class="dept-count">3次</div>
+                </div>
+                <div class="dept-item">
+                    <div>
+                        <div class="dept-name">骨科</div>
+                        <div style="font-size: 12px; color: #666;">4名护士 | 风险指数 3.40</div>
+                    </div>
+                    <div class="dept-count">4次</div>
+                </div>
+                <div class="dept-item">
+                    <div>
+                        <div class="dept-name">肾内科</div>
+                        <div style="font-size: 12px; color: #666;">3名护士 | 风险指数 3.40</div>
+                    </div>
+                    <div class="dept-count">3次</div>
+                </div>
+                <div class="dept-item">
+                    <div>
+                        <div class="dept-name">肿瘤科</div>
+                        <div style="font-size: 12px; color: #666;">4名护士 | 风险指数 3.40</div>
+                    </div>
+                    <div class="dept-count">4次</div>
+                </div>
+                <div class="dept-item">
+                    <div>
+                        <div class="dept-name">呼吸内科</div>
+                        <div style="font-size: 12px; color: #666;">3名护士 | 风险指数 3.40</div>
+                    </div>
+                    <div class="dept-count">3次</div>
+                </div>
+                <div class="dept-item">
+                    <div>
+                        <div class="dept-name">妇产科</div>
+                        <div style="font-size: 12px; color: #666;">3名护士 | 风险指数 3.40</div>
+                    </div>
+                    <div class="dept-count">3次</div>
+                </div>
+                <div class="dept-item">
+                    <div>
+                        <div class="dept-name">心内科</div>
+                        <div style="font-size: 12px; color: #666;">2名护士 | 风险指数 3.40</div>
+                    </div>
+                    <div class="dept-count">2次</div>
+                </div>
+                <div class="dept-item">
+                    <div>
+                        <div class="dept-name">普外科</div>
+                        <div style="font-size: 12px; color: #666;">4名护士 | 风险指数 3.40</div>
+                    </div>
+                    <div class="dept-count">4次</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>警报详情</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>护士ID</th>
+                        <th>科室</th>
+                        <th>类型</th>
+                        <th>严重程度</th>
+                        <th>详情</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td><strong>N1302</strong></td>
+                        <td>急诊科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：629条记录执行间隔<30.0秒（占比94.7%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N803</strong></td>
+                        <td>神经外科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：188条记录执行间隔<30.0秒（占比92.6%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1301</strong></td>
+                        <td>急诊科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：179条记录执行间隔<30.0秒（占比86.9%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N301</strong></td>
+                        <td>消化内科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：243条记录执行间隔<30.0秒（占比90.0%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N701</strong></td>
+                        <td>骨科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：147条记录执行间隔<30.0秒（占比87.5%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N503</strong></td>
+                        <td>肾内科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：52条记录执行间隔<30.0秒（占比72.2%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1503</strong></td>
+                        <td>肿瘤科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：132条记录执行间隔<30.0秒（占比90.4%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1003</strong></td>
+                        <td>心外科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：316条记录执行间隔<30.0秒（占比95.8%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N203</strong></td>
+                        <td>呼吸内科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：73条记录执行间隔<30.0秒（占比73.0%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1203</strong></td>
+                        <td>妇产科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：385条记录执行间隔<30.0秒（占比95.5%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N704</strong></td>
+                        <td>骨科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：292条记录执行间隔<30.0秒（占比95.7%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N402</strong></td>
+                        <td>神经内科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：85条记录执行间隔<30.0秒（占比90.4%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N102</strong></td>
+                        <td>心内科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：152条记录执行间隔<30.0秒（占比84.0%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N604</strong></td>
+                        <td>普外科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：157条记录执行间隔<30.0秒（占比88.2%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1403</strong></td>
+                        <td>ICU</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：127条记录执行间隔<30.0秒（占比88.8%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1202</strong></td>
+                        <td>妇产科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：142条记录执行间隔<30.0秒（占比91.0%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N903</strong></td>
+                        <td>泌尿外科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：203条记录执行间隔<30.0秒（占比93.5%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N303</strong></td>
+                        <td>消化内科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：245条记录执行间隔<30.0秒（占比92.1%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1101</strong></td>
+                        <td>儿科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：170条记录执行间隔<30.0秒（占比77.3%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N202</strong></td>
+                        <td>呼吸内科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：176条记录执行间隔<30.0秒（占比92.1%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N804</strong></td>
+                        <td>神经外科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：112条记录执行间隔<30.0秒（占比88.2%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1004</strong></td>
+                        <td>心外科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：63条记录执行间隔<30.0秒（占比77.8%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N702</strong></td>
+                        <td>骨科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：244条记录执行间隔<30.0秒（占比93.5%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1401</strong></td>
+                        <td>ICU</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：131条记录执行间隔<30.0秒（占比86.2%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N501</strong></td>
+                        <td>肾内科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：80条记录执行间隔<30.0秒（占比76.9%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1502</strong></td>
+                        <td>肿瘤科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：34条记录执行间隔<30.0秒（占比65.4%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1201</strong></td>
+                        <td>妇产科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：66条记录执行间隔<30.0秒（占比75.0%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N603</strong></td>
+                        <td>普外科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：250条记录执行间隔<30.0秒（占比92.9%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1404</strong></td>
+                        <td>ICU</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：37条记录执行间隔<30.0秒（占比69.8%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N801</strong></td>
+                        <td>神经外科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：91条记录执行间隔<30.0秒（占比86.7%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N901</strong></td>
+                        <td>泌尿外科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：54条记录执行间隔<30.0秒（占比72.0%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N802</strong></td>
+                        <td>神经外科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：66条记录执行间隔<30.0秒（占比82.5%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N904</strong></td>
+                        <td>泌尿外科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：56条记录执行间隔<30.0秒（占比78.9%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1001</strong></td>
+                        <td>心外科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：204条记录执行间隔<30.0秒（占比91.9%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1504</strong></td>
+                        <td>肿瘤科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：39条记录执行间隔<30.0秒（占比73.6%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N404</strong></td>
+                        <td>神经内科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：95条记录执行间隔<30.0秒（占比89.6%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N602</strong></td>
+                        <td>普外科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：222条记录执行间隔<30.0秒（占比95.3%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N601</strong></td>
+                        <td>普外科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：120条记录执行间隔<30.0秒（占比83.3%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1501</strong></td>
+                        <td>肿瘤科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：119条记录执行间隔<30.0秒（占比87.5%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1102</strong></td>
+                        <td>儿科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：189条记录执行间隔<30.0秒（占比83.6%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N401</strong></td>
+                        <td>神经内科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：207条记录执行间隔<30.0秒（占比94.5%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N101</strong></td>
+                        <td>心内科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：157条记录执行间隔<30.0秒（占比75.8%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N302</strong></td>
+                        <td>消化内科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：82条记录执行间隔<30.0秒（占比78.8%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N502</strong></td>
+                        <td>肾内科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：108条记录执行间隔<30.0秒（占比83.7%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N201</strong></td>
+                        <td>呼吸内科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：104条记录执行间隔<30.0秒（占比81.2%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N703</strong></td>
+                        <td>骨科</td>
+                        <td>执行间隔异常短</td>
+                        <td><span class="severity-badge severity-critical">紧急</span></td>
+                        <td><div class="alert-detail">规则检测：49条记录执行间隔<30.0秒（占比76.6%）</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N902</strong></td>
+                        <td>泌尿外科</td>
+                        <td>可疑模式</td>
+                        <td><span class="severity-badge severity-medium">中风险</span></td>
+                        <td><div class="alert-detail">执行速率:0.00条/分钟, 平均间隔:117.7秒, 批量扫码频率:0.00次/小时, 不可能速度占比:12.00%</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N403</strong></td>
+                        <td>神经内科</td>
+                        <td>可疑模式</td>
+                        <td><span class="severity-badge severity-medium">中风险</span></td>
+                        <td><div class="alert-detail">执行速率:0.00条/分钟, 平均间隔:108.7秒, 批量扫码频率:0.00次/小时, 不可能速度占比:0.00%</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1402</strong></td>
+                        <td>ICU</td>
+                        <td>可疑模式</td>
+                        <td><span class="severity-badge severity-medium">中风险</span></td>
+                        <td><div class="alert-detail">执行速率:0.00条/分钟, 平均间隔:117.0秒, 批量扫码频率:0.00次/小时, 不可能速度占比:6.25%</div></td>
+                    </tr>
+                    <tr>
+                        <td><strong>N1002</strong></td>
+                        <td>心外科</td>
+                        <td>可疑模式</td>
+                        <td><span class="severity-badge severity-medium">中风险</span></td>
+                        <td><div class="alert-detail">执行速率:0.00条/分钟, 平均间隔:99.9秒, 批量扫码频率:0.00次/小时, 不可能速度占比:11.76%</div></td>
+                    </tr>
+                </tbody>
+            </table>
+<p style='color: #666; text-align: center; padding: 10px;'>显示前50条，共 52 条</p>
+        </div>
+
+        <div class="footer">
+            <p>护理条码执行闭环假执行检测引擎 | 仅供内部使用</p>
+        </div>
+    </div>
+</body>
+</html>

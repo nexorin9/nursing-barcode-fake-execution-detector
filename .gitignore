@@ -1,0 +1,48 @@
+# Environment
+.env
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Testing
+.pytest_cache/
+.coverage
+coverage/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+cli/dist/
+
+# Project specific
+logs/
+tmp/
+temp/
+*.log
+*.tmp
+*.temp
+
+# Data (keep sample data)
+data/output/
+data/*.csv
+
+# Score (round metadata, not project)
+score.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
